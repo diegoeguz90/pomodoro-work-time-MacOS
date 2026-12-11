@@ -1,0 +1,23 @@
+# Build outputs
+build/
+*.app/
+*.dSYM/
+*.dSYM
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode / Swift
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+.swiftpm/
+.build/
+
+# Logs & temporary files
+*.log
+*.tmp
