@@ -88,11 +88,7 @@ struct PopoverRootView: View {
         }
         .padding(14)
         .frame(width: 344)
+        .fixedSize(horizontal: false, vertical: true)
         .background(VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.15), lineWidth: 1)
-                .allowsHitTesting(false)
-        )
     }
 }

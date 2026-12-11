@@ -128,14 +128,22 @@ struct BlockedDomainsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 26)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 6) {
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 6) {
                         ForEach(manager.blockedDomains) { item in
                             domainRow(item)
                         }
                     }
+
+                    ScrollView {
+                        LazyVStack(spacing: 6) {
+                            ForEach(manager.blockedDomains) { item in
+                                domainRow(item)
+                            }
+                        }
+                    }
+                    .frame(height: 190)
                 }
-                .frame(maxHeight: 190)
             }
         }
         .padding(14)

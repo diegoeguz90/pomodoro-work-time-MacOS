@@ -40,3 +40,10 @@ Registro cronológico de las tareas, decisiones técnicas y verificaciones ejecu
 - **Acciones:**
   - Actualización de [SoundManager.swift](PomodoroGlass/Managers/SoundManager.swift) con alarma armónica de 3 pulsos ascendentes (~3.2 s) y botón **Probar alarma de descanso** en [SettingsView.swift](PomodoroGlass/Views/SettingsView.swift).
   - Documentación en [README.md](README.md), [Agents.md](Agents.md), [Logs.md](Logs.md), `Skills/`, `Artefactos/` y [.gitignore](.gitignore).
+
+### 6. Migración de UI de barra de menú a AppKit (`NSStatusItem` + `NSPopover`)
+- **Acciones:**
+  - Reemplazo de `MenuBarExtra` (`.menuBarExtraStyle(.window)`) en [PomodoroGlassApp.swift](PomodoroGlass/PomodoroGlassApp.swift) por punto de entrada AppKit puro (`PomodoroGlassMain` + `AppDelegate`) con `NSStatusItem`, `NSPopover` y `NSHostingController` configurado con `sizingOptions = [.preferredContentSize]`, observando cambios de `PomodoroManager` mediante `withObservationTracking`.
+  - Ajuste de [PopoverRootView.swift](PomodoroGlass/Views/PopoverRootView.swift) con `.fixedSize(horizontal: false, vertical: true)` y eliminación del borde `RoundedRectangle(cornerRadius: 16)` redundante para evitar recortes o desajustes con el marco nativo de `NSPopover`.
+  - Ajuste de [BlockedDomainsView.swift](PomodoroGlass/Views/BlockedDomainsView.swift) usando `ViewThatFits(in: .vertical)` para que la lista de dominios se ajuste a su contenido cuando hay pocos ítems y haga scroll hasta `190` pt cuando crece.
+- **Verificación:** `./build.sh --install` (`0`, sin warnings), `codesign --verify --deep --strict /Applications/PomodoroGlass.app` (`0`), `Tests/ValidatorAndHostsTests.swift` (`ALL TESTS PASSED`).
