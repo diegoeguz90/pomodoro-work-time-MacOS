@@ -53,6 +53,7 @@ swiftc \
   "$ROOT_DIR/PomodoroGlass/Managers/BrowserConfigManager.swift" \
   "$ROOT_DIR/PomodoroGlass/Managers/PomodoroManager.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/GlassStyles.swift" \
+  "$ROOT_DIR/PomodoroGlass/Views/PhaseAlertWindowController.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/TimerView.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/BlockedDomainsView.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/SettingsView.swift" \

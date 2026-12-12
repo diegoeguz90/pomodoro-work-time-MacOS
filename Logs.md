@@ -47,3 +47,15 @@ Registro cronológico de las tareas, decisiones técnicas y verificaciones ejecu
   - Ajuste de [PopoverRootView.swift](PomodoroGlass/Views/PopoverRootView.swift) con `.fixedSize(horizontal: false, vertical: true)` y eliminación del borde `RoundedRectangle(cornerRadius: 16)` redundante para evitar recortes o desajustes con el marco nativo de `NSPopover`.
   - Ajuste de [BlockedDomainsView.swift](PomodoroGlass/Views/BlockedDomainsView.swift) usando `ViewThatFits(in: .vertical)` para que la lista de dominios se ajuste a su contenido cuando hay pocos ítems y haga scroll hasta `190` pt cuando crece.
 - **Verificación:** `./build.sh --install` (`0`, sin warnings), `codesign --verify --deep --strict /Applications/PomodoroGlass.app` (`0`), `Tests/ValidatorAndHostsTests.swift` (`ALL TESTS PASSED`).
+
+---
+
+## Sesión 2026-12-12
+
+### 7. Mejora de notificaciones del sistema y alerta visual flotante (Glass HUD)
+- **Acciones:**
+  - Actualización de [Shared/Models.swift](Shared/Models.swift) (`PomodoroSettings`) con `systemNotificationsEnabled` y `floatingAlertEnabled` (ambos `true` por defecto) y decodificación retrocompatible (`init(from:)`).
+  - Mejora de [PomodoroGlass/Managers/NotificationManager.swift](PomodoroGlass/Managers/NotificationManager.swift) con `UNUserNotificationCenterDelegate` (presentación en primer plano `[.banner, .list]`, nivel `.timeSensitive`, categoría interactiva `Iniciar siguiente fase`), seguimiento de `authorizationStatus` y acceso directo a Ajustes de Notificaciones de macOS.
+  - Creación de [PomodoroGlass/Views/PhaseAlertWindowController.swift](PomodoroGlass/Views/PhaseAlertWindowController.swift) con `NSPanel` flotante no activante (`PhaseAlertView`) estilo Glass en la parte superior central de la pantalla, botón directo para iniciar la siguiente fase y auto-cierre tras 16 s (pausado al pasar el cursor).
+  - Integración en [PomodoroGlass/Managers/PomodoroManager.swift](PomodoroGlass/Managers/PomodoroManager.swift), nueva tarjeta **Notificaciones** con botón **Probar notificación** en [PomodoroGlass/Views/SettingsView.swift](PomodoroGlass/Views/SettingsView.swift) y registro en [build.sh](build.sh).
+- **Verificación:** `./build.sh --install` (`0`, sin warnings), `codesign --verify --deep --strict /Applications/PomodoroGlass.app` (`0`), `Tests/ValidatorAndHostsTests.swift` (`ALL TESTS PASSED`).

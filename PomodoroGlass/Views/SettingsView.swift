@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 struct SettingsView: View {
     @Bindable var manager: PomodoroManager
@@ -9,12 +10,14 @@ struct SettingsView: View {
             VStack(spacing: 12) {
                 durationsCard
                 soundCard
+                notificationsCard
                 daemonCard
             }
         }
         .frame(maxHeight: 330)
         .onAppear {
             manager.blockerClient.refreshServiceStatus()
+            manager.notificationManager.refreshAuthorizationStatus()
         }
     }
 
@@ -96,6 +99,83 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .disabled(manager.settings.isMuted)
+        }
+        .padding(12)
+        .glassCard(cornerRadius: 14)
+    }
+
+    private var notificationsCard: some View {
+        let authStatus = manager.notificationManager.authorizationStatus
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Notificaciones")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(notificationStatusColor(for: authStatus))
+                        .frame(width: 7, height: 7)
+                    Text(notificationStatusLabel(for: authStatus))
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Toggle("Notificaciones del sistema (macOS)", isOn: $manager.settings.systemNotificationsEnabled)
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .font(.system(size: 12))
+
+            Toggle("Alerta flotante en pantalla", isOn: $manager.settings.floatingAlertEnabled)
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .font(.system(size: 12))
+
+            if authStatus == .denied {
+                Button {
+                    manager.notificationManager.openNotificationSettings()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.orange)
+                        Text("Permiso denegado · Abrir Ajustes de macOS")
+                            .font(.system(size: 10, weight: .medium))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 5)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color.orange.opacity(0.14))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Color.orange.opacity(0.35), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+
+            Button {
+                manager.triggerTestNotification()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "bell.badge.fill")
+                        .font(.system(size: 10))
+                    Text("Probar notificación")
+                        .font(.system(size: 11, weight: .medium))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.white.opacity(0.08))
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(!manager.settings.systemNotificationsEnabled && !manager.settings.floatingAlertEnabled)
         }
         .padding(12)
         .glassCard(cornerRadius: 14)
@@ -279,6 +359,32 @@ struct SettingsView: View {
             return .orange
         case .unknown:
             return .gray
+        }
+    }
+
+    private func notificationStatusColor(for status: UNAuthorizationStatus) -> Color {
+        switch status {
+        case .authorized, .provisional, .ephemeral:
+            return .green
+        case .denied:
+            return .orange
+        case .notDetermined:
+            return .gray
+        @unknown default:
+            return .gray
+        }
+    }
+
+    private func notificationStatusLabel(for status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .authorized, .provisional, .ephemeral:
+            return "Permitidas"
+        case .denied:
+            return "Bloqueadas"
+        case .notDetermined:
+            return "Sin definir"
+        @unknown default:
+            return "Desconocido"
         }
     }
 }

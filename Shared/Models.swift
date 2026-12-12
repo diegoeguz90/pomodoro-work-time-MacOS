@@ -44,6 +44,25 @@ struct PomodoroSettings: Codable, Equatable {
     var tickTockEnabled: Bool = false
     var transitionSoundsEnabled: Bool = true
 
+    var systemNotificationsEnabled: Bool = true
+    var floatingAlertEnabled: Bool = true
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        focusMinutes = try container.decodeIfPresent(Int.self, forKey: .focusMinutes) ?? 25
+        shortBreakMinutes = try container.decodeIfPresent(Int.self, forKey: .shortBreakMinutes) ?? 5
+        longBreakMinutes = try container.decodeIfPresent(Int.self, forKey: .longBreakMinutes) ?? 15
+        cyclesBeforeLongBreak = try container.decodeIfPresent(Int.self, forKey: .cyclesBeforeLongBreak) ?? 4
+        soundVolume = try container.decodeIfPresent(Float.self, forKey: .soundVolume) ?? 0.7
+        isMuted = try container.decodeIfPresent(Bool.self, forKey: .isMuted) ?? false
+        tickTockEnabled = try container.decodeIfPresent(Bool.self, forKey: .tickTockEnabled) ?? false
+        transitionSoundsEnabled = try container.decodeIfPresent(Bool.self, forKey: .transitionSoundsEnabled) ?? true
+        systemNotificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .systemNotificationsEnabled) ?? true
+        floatingAlertEnabled = try container.decodeIfPresent(Bool.self, forKey: .floatingAlertEnabled) ?? true
+    }
+
     func duration(for phase: PomodoroPhase) -> TimeInterval {
         switch phase {
         case .focus:
