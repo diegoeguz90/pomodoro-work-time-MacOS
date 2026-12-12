@@ -83,6 +83,19 @@ struct ValidatorAndHostsTests {
         assertTrue(!afterClear.contains("youtube.com"), "Blocked domain removed on clearBlock")
         assertTrue(afterClear.contains("192.168.1.50    my-nas.local"), "Custom user entry preserved after clearBlock")
 
+        // 4. DomainExpander tests (Facebook companion domains & Meta CIDRs)
+        let fbExpanded = DomainExpander.expandedHosts(for: ["facebook.com"])
+        assertTrue(fbExpanded.contains("facebook.com"), "Expanded Facebook must contain facebook.com")
+        assertTrue(fbExpanded.contains("www.facebook.com"), "Expanded Facebook must contain www.facebook.com")
+        assertTrue(fbExpanded.contains("web.facebook.com"), "Expanded Facebook must contain web.facebook.com")
+        assertTrue(fbExpanded.contains("m.facebook.com"), "Expanded Facebook must contain m.facebook.com")
+        assertTrue(fbExpanded.contains("fb.com"), "Expanded Facebook must contain fb.com")
+        assertTrue(fbExpanded.contains("fbcdn.net"), "Expanded Facebook must contain fbcdn.net")
+        let fbCIDRs = DomainExpander.knownCIDRs(for: ["facebook.com"])
+        assertTrue(fbCIDRs.contains("57.144.0.0/14"), "Facebook must include Meta 57.144.0.0/14 CIDR")
+        assertTrue(fbCIDRs.contains("163.70.128.0/17"), "Facebook must include Meta 163.70.128.0/17 CIDR")
+        assertTrue(DomainExpander.knownCIDRs(for: ["example.com"]).isEmpty, "Unrelated domain must not include Meta CIDRs")
+
         print("ALL TESTS PASSED")
     }
 }

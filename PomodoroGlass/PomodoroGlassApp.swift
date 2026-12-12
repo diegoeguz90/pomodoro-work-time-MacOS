@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        manager.notificationManager.configure()
 
         let rootView = PopoverRootView(manager: manager)
         let hostingController = NSHostingController(rootView: rootView)

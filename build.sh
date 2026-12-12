@@ -53,7 +53,6 @@ swiftc \
   "$ROOT_DIR/PomodoroGlass/Managers/BrowserConfigManager.swift" \
   "$ROOT_DIR/PomodoroGlass/Managers/PomodoroManager.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/GlassStyles.swift" \
-  "$ROOT_DIR/PomodoroGlass/Views/PhaseAlertWindowController.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/TimerView.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/BlockedDomainsView.swift" \
   "$ROOT_DIR/PomodoroGlass/Views/SettingsView.swift" \
@@ -71,7 +70,8 @@ codesign --force --deep --sign - "$APP_BUNDLE"
 if [[ "${1:-}" == "--install" ]]; then
   echo "==> Instalando en /Applications/PomodoroGlass.app..."
   rm -rf "/Applications/PomodoroGlass.app"
-  cp -R "$APP_BUNDLE" "/Applications/PomodoroGlass.app"
+  ditto "$APP_BUNDLE" "/Applications/PomodoroGlass.app"
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/PomodoroGlass.app" || true
   echo "==> Instalado en /Applications/PomodoroGlass.app"
 fi
 

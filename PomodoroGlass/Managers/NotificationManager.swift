@@ -9,24 +9,32 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     private static let phaseCategoryID = "POMODORO_PHASE_COMPLETE"
     private static let startNextActionID = "START_NEXT_PHASE"
 
-    var authorizationStatus: UNAuthorizationStatus = .notDetermined
+    private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
+    var isSystemNotificationsEnabled: Bool = true
     var onStartNextPhase: (() -> Void)?
 
-    private var hasBundleIdentifier: Bool {
-        Bundle.main.bundleIdentifier != nil
+    private var hasConfiguredCenter = false
+
+    var isBundledApp: Bool {
+        Bundle.main.bundleIdentifier != nil && Bundle.main.bundleURL.pathExtension == "app"
     }
 
     override init() {
         super.init()
-        guard hasBundleIdentifier else { return }
+    }
+
+    func configure() {
+        guard isBundledApp, !hasConfiguredCenter else { return }
+        hasConfiguredCenter = true
+
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         registerCategories(on: center)
-        refreshAuthorizationStatus()
+        refreshAuthorizationStatusAndRequestIfNeeded()
     }
 
     func requestAuthorizationIfNeeded() {
-        guard hasBundleIdentifier else { return }
+        guard isBundledApp else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] _, _ in
             Task { @MainActor [weak self] in
@@ -36,11 +44,25 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func refreshAuthorizationStatus() {
-        guard hasBundleIdentifier else { return }
+        guard isBundledApp else { return }
         UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
             let status = settings.authorizationStatus
             Task { @MainActor [weak self] in
                 self?.authorizationStatus = status
+            }
+        }
+    }
+
+    private func refreshAuthorizationStatusAndRequestIfNeeded() {
+        guard isBundledApp else { return }
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            let status = settings.authorizationStatus
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.authorizationStatus = status
+                if status == .notDetermined {
+                    self.requestAuthorizationIfNeeded()
+                }
             }
         }
     }
@@ -56,7 +78,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         nextPhase: PomodoroPhase,
         isTest: Bool = false
     ) {
-        guard hasBundleIdentifier else { return }
+        guard isBundledApp, isSystemNotificationsEnabled else { return }
 
         let content = UNMutableNotificationContent()
         switch completedPhase {
@@ -105,7 +127,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner, .list])
+        Task { @MainActor [weak self] in
+            if self?.isSystemNotificationsEnabled == true {
+                completionHandler([.banner, .list, .sound])
+            } else {
+                completionHandler([])
+            }
+        }
     }
 
     nonisolated func userNotificationCenter(

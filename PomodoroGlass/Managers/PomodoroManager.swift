@@ -16,6 +16,7 @@ final class PomodoroManager {
             saveSettings()
             soundManager.volume = settings.soundVolume
             soundManager.isMuted = settings.isMuted
+            notificationManager.isSystemNotificationsEnabled = settings.systemNotificationsEnabled
             if !isRunning && !hasStartedSession {
                 remainingSeconds = settings.duration(for: currentPhase)
             }
@@ -32,7 +33,6 @@ final class PomodoroManager {
     let blockerClient: BlockerClient
     let soundManager: SoundManager
     let notificationManager: NotificationManager
-    let phaseAlertController: PhaseAlertWindowController
 
     private var targetEndDate: Date?
     private var tickTimer: Timer?
@@ -69,18 +69,15 @@ final class PomodoroManager {
     init(
         blockerClient: BlockerClient? = nil,
         soundManager: SoundManager? = nil,
-        notificationManager: NotificationManager? = nil,
-        phaseAlertController: PhaseAlertWindowController? = nil
+        notificationManager: NotificationManager? = nil
     ) {
         let resolvedBlocker = blockerClient ?? BlockerClient()
         let resolvedSound = soundManager ?? SoundManager()
         let resolvedNotifications = notificationManager ?? NotificationManager()
-        let resolvedAlertController = phaseAlertController ?? PhaseAlertWindowController()
 
         self.blockerClient = resolvedBlocker
         self.soundManager = resolvedSound
         self.notificationManager = resolvedNotifications
-        self.phaseAlertController = resolvedAlertController
 
         let loadedSettings = Self.loadSettings()
         self.settings = loadedSettings
@@ -90,7 +87,7 @@ final class PomodoroManager {
         resolvedSound.volume = loadedSettings.soundVolume
         resolvedSound.isMuted = loadedSettings.isMuted
 
-        resolvedNotifications.requestAuthorizationIfNeeded()
+        resolvedNotifications.isSystemNotificationsEnabled = loadedSettings.systemNotificationsEnabled
         resolvedNotifications.onStartNextPhase = { [weak self] in
             self?.startOrResume()
         }
@@ -121,7 +118,6 @@ final class PomodoroManager {
 
     func startOrResume() {
         guard !isRunning else { return }
-        phaseAlertController.dismiss()
         let isFreshStart = !hasStartedSession
         hasStartedSession = true
         isRunning = true
@@ -156,7 +152,6 @@ final class PomodoroManager {
     }
 
     func reset() {
-        phaseAlertController.dismiss()
         isRunning = false
         hasStartedSession = false
         targetEndDate = nil
@@ -169,7 +164,6 @@ final class PomodoroManager {
     }
 
     func skipPhase() {
-        phaseAlertController.dismiss()
         let wasRunning = isRunning
         stopTickTimer()
         isRunning = false
@@ -195,7 +189,6 @@ final class PomodoroManager {
     }
 
     func selectPhase(_ phase: PomodoroPhase) {
-        phaseAlertController.dismiss()
         stopTickTimer()
         isRunning = false
         hasStartedSession = false
@@ -241,19 +234,13 @@ final class PomodoroManager {
             soundManager.playBreakChime()
         }
         if settings.systemNotificationsEnabled {
+            if notificationManager.authorizationStatus == .notDetermined {
+                notificationManager.requestAuthorizationIfNeeded()
+            }
             notificationManager.sendPhaseCompletedNotification(
                 completedPhase: simulatedCompleted,
                 nextPhase: simulatedNext,
                 isTest: true
-            )
-        }
-        if settings.floatingAlertEnabled {
-            phaseAlertController.showAlert(
-                completedPhase: simulatedCompleted,
-                nextPhase: simulatedNext,
-                nextDuration: settings.duration(for: simulatedNext),
-                isTest: true,
-                onStartNext: {}
             )
         }
     }
@@ -285,10 +272,10 @@ final class PomodoroManager {
             return
         }
 
-        remainingSeconds = remaining
         let currentSecond = Int(ceil(remaining))
         if currentSecond != lastDisplayedSecond {
             lastDisplayedSecond = currentSecond
+            remainingSeconds = remaining
             if settings.tickTockEnabled && currentPhase == .focus {
                 soundManager.playTick()
             }
@@ -325,17 +312,6 @@ final class PomodoroManager {
         currentPhase = nextPhase
         remainingSeconds = settings.duration(for: nextPhase)
         lastDisplayedSecond = Int(ceil(remainingSeconds))
-
-        if settings.floatingAlertEnabled {
-            phaseAlertController.showAlert(
-                completedPhase: finishedPhase,
-                nextPhase: nextPhase,
-                nextDuration: remainingSeconds,
-                onStartNext: { [weak self] in
-                    self?.startOrResume()
-                }
-            )
-        }
     }
 
     private func computeNextPhase(afterCompleting: Bool) -> PomodoroPhase {

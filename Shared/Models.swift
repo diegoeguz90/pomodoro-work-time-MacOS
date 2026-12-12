@@ -45,7 +45,6 @@ struct PomodoroSettings: Codable, Equatable {
     var transitionSoundsEnabled: Bool = true
 
     var systemNotificationsEnabled: Bool = true
-    var floatingAlertEnabled: Bool = true
 
     init() {}
 
@@ -60,7 +59,6 @@ struct PomodoroSettings: Codable, Equatable {
         tickTockEnabled = try container.decodeIfPresent(Bool.self, forKey: .tickTockEnabled) ?? false
         transitionSoundsEnabled = try container.decodeIfPresent(Bool.self, forKey: .transitionSoundsEnabled) ?? true
         systemNotificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .systemNotificationsEnabled) ?? true
-        floatingAlertEnabled = try container.decodeIfPresent(Bool.self, forKey: .floatingAlertEnabled) ?? true
     }
 
     func duration(for phase: PomodoroPhase) -> TimeInterval {

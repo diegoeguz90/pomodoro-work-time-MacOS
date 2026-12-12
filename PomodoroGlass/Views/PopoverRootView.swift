@@ -40,6 +40,8 @@ struct PopoverRootView: View {
                                     .font(.system(size: 11, weight: .medium))
                                 Text(tab.rawValue)
                                     .font(.system(size: 11, weight: selectedTab == tab ? .semibold : .medium))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
                             }
                             .padding(.horizontal, 9)
                             .padding(.vertical, 6)

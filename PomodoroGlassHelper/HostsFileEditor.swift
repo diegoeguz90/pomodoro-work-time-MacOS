@@ -115,16 +115,11 @@ struct HostsFileEditor {
     }
 
     func buildManagedBlock(for domains: [String]) -> String {
+        let expanded = DomainExpander.expandedHosts(for: domains)
         var lines: [String] = [BlockerConstants.beginMarker]
-        for domain in domains {
+        for domain in expanded {
             lines.append("127.0.0.1 \(domain)")
-            if !domain.hasPrefix("www.") {
-                lines.append("127.0.0.1 www.\(domain)")
-            }
             lines.append("::1 \(domain)")
-            if !domain.hasPrefix("www.") {
-                lines.append("::1 www.\(domain)")
-            }
         }
         lines.append(BlockerConstants.endMarker)
         return lines.joined(separator: "\n")

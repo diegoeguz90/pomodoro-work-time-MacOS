@@ -128,11 +128,6 @@ struct SettingsView: View {
                 .controlSize(.mini)
                 .font(.system(size: 12))
 
-            Toggle("Alerta flotante en pantalla", isOn: $manager.settings.floatingAlertEnabled)
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .font(.system(size: 12))
-
             if authStatus == .denied {
                 Button {
                     manager.notificationManager.openNotificationSettings()
@@ -175,7 +170,7 @@ struct SettingsView: View {
                 )
             }
             .buttonStyle(.plain)
-            .disabled(!manager.settings.systemNotificationsEnabled && !manager.settings.floatingAlertEnabled)
+            .disabled(!manager.settings.systemNotificationsEnabled)
         }
         .padding(12)
         .glassCard(cornerRadius: 14)
